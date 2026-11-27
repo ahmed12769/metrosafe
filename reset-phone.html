@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metro Safe - Enter Your Phone Number</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="phone-style.css">
+</head>
+
+<body>
+
+  <!-- Page wrapper -->
+  <main class="page">
+
+    <!-- Phone card -->
+    <section class="card">
+
+      <!-- Back button -->
+      <a href="forgot-password.html" class="back-btn" aria-label="Back">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+      </a>
+
+      <!-- Brand header -->
+      <header class="brand">
+        <a href="index.html">
+          <img src="images/metro-logo.png" alt="Metro Safe" class="brand-logo">
+        </a>
+        <p class="brand-tagline">
+          <span>Safer people</span>
+          <i></i>
+          <span>Smarter City</span>
+          <i></i>
+          <span>Greater tomorrow</span>
+        </p>
+      </header>
+
+      <!-- Title -->
+      <div class="title">
+        <h1>Enter Your Phone Number</h1>
+        <p>We'll send a verification code to your phone number</p>
+      </div>
+
+      <!-- Phone form -->
+      <form class="form" id="phoneForm" action="api.php?action=send_reset_code" method="post">
+
+        <div id="phoneAlert" class="auth-alert"></div>
+
+        <label class="field">
+          <i class="bi bi-phone icon"></i>
+          <input type="tel" name="phone" id="phoneInput" placeholder="Phone Number" inputmode="tel" autocomplete="tel" required>
+        </label>
+
+        <button type="submit" class="btn-primary" id="sendPhoneBtn">Send Code</button>
+
+      </form>
+
+      <!-- Back to sign in -->
+      <div class="bottom">
+        <a href="login.html" class="back-signin">
+          <i class="bi bi-arrow-left"></i>
+          <span>Back to Sign In</span>
+        </a>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    const form = document.getElementById('phoneForm');
+    const alertBox = document.getElementById('phoneAlert');
+    const submitBtn = document.getElementById('sendPhoneBtn');
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        alertBox.className = 'auth-alert';
+        alertBox.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+
+        const phone = document.getElementById('phoneInput').value.trim();
+        const apiUrl = window.location.pathname.includes('/porject-1/') ? '../send-code.php' : 'send-code.php';
+
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ phone: phone })
+        })
+        .then(res => res.json())
+        .then(data => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Code';
+
+          if (data.status === 'success') {
+            alertBox.className = 'auth-alert success';
+            alertBox.innerHTML = `Verification code sent!<br><strong>Test code: ${data.code}</strong>`;
+            
+            sessionStorage.setItem('resetEmail', phone);
+            sessionStorage.setItem('lastOtpCode', data.code);
+
+            setTimeout(() => {
+              window.location.href = 'verify-code.html';
+            }, 1500);
+          } else {
+            alertBox.className = 'auth-alert error';
+            alertBox.textContent = data.message || 'Error sending code.';
+          }
+        })
+        .catch(err => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Code';
+          alertBox.className = 'auth-alert error';
+          alertBox.textContent = 'Connection error. Please try again.';
+        });
+      });
+    }
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metro Safe - Enter Verification Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="verify-style.css">
+</head>
+
+<body>
+
+  <!-- Page wrapper -->
+  <main class="page">
+
+    <!-- Verification card -->
+    <section class="card">
+
+      <!-- Back button -->
+      <a href="reset-email.html" class="back-btn" aria-label="Back">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+      </a>
+
+      <!-- Brand header -->
+      <header class="brand">
+        <a href="index.html">
+          <img src="images/metro-logo.png" alt="Metro Safe" class="brand-logo">
+        </a>
+        <p class="brand-tagline">
+          <span>Safer people</span>
+          <i></i>
+          <span>Smarter City</span>
+          <i></i>
+          <span>Greater tomorrow</span>
+        </p>
+      </header>
+
+      <!-- Title -->
+      <div class="title">
+        <h1>Enter Verification Code</h1>
+        <p id="verifySubtitle">We've sent a 6-digit code to your email address.</p>
+      </div>
+
+      <!-- Test code hint box for localhost -->
+      <div id="codeHintBox" class="code-hint"></div>
+      <div id="verifyAlert" class="auth-alert"></div>
+
+      <!-- Verification form -->
+      <form class="form" id="verifyOtpForm" action="api.php?action=verify_code" method="post">
+
+        <div class="otp">
+          <input type="text" class="otp-digit" name="d1" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" autofocus required>
+          <input type="text" class="otp-digit" name="d2" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 2" required>
+          <input type="text" class="otp-digit" name="d3" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 3" required>
+          <input type="text" class="otp-digit" name="d4" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 4" required>
+          <input type="text" class="otp-digit" name="d5" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 5" required>
+          <input type="text" class="otp-digit" name="d6" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 6" required>
+        </div>
+
+        <p class="resend">Didn't receive the code? <a href="#" id="resendCodeLink">Resend</a></p>
+
+        <button type="submit" class="btn-primary" id="verifyBtn">
+          <span>Verify</span>
+          <i class="bi bi-arrow-right"></i>
+        </button>
+
+      </form>
+
+      <!-- Back to sign in -->
+      <div class="bottom">
+        <a href="login.html" class="back-signin">
+          <i class="bi bi-arrow-left"></i>
+          <span>Back to Sign In</span>
+        </a>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    const inputs = document.querySelectorAll('.otp-digit');
+    const form = document.getElementById('verifyOtpForm');
+    const alertBox = document.getElementById('verifyAlert');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const hintBox = document.getElementById('codeHintBox');
+    const resendLink = document.getElementById('resendCodeLink');
+
+    // Retrieve email and last code from session
+    const resetEmail = sessionStorage.getItem('resetEmail') || '';
+    const lastCode = sessionStorage.getItem('lastOtpCode') || '';
+
+    if (resetEmail) {
+      document.getElementById('verifySubtitle').textContent = "We've sent a 6-digit code to: " + resetEmail;
+    }
+    if (lastCode) {
+      hintBox.style.display = 'block';
+      hintBox.innerHTML = 'Test verification code: <strong>' + lastCode + '</strong> (Click here to fill automatically)';
+      hintBox.onclick = function () {
+        fillOtp(lastCode);
+      };
+    }
+
+    function fillOtp(code) {
+      if (code && code.length === 6) {
+        inputs.forEach((input, idx) => {
+          input.value = code[idx] || '';
+        });
+        inputs[5].focus();
+      }
+    }
+
+    // OTP inputs auto-advance
+    inputs.forEach((input, index) => {
+      input.addEventListener('input', (e) => {
+        if (e.target.value.length === 1 && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && index > 0) {
+          inputs[index - 1].focus();
+        }
+      });
+
+      // Handle paste
+      input.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const pastedData = (e.clipboardData || window.clipboardData).getData('text').trim();
+        if (/^\d{6}$/.test(pastedData)) {
+          fillOtp(pastedData);
+        }
+      });
+    });
+
+    // Form submit
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        alertBox.className = 'auth-alert';
+        alertBox.textContent = '';
+
+        let code = '';
+        inputs.forEach(inp => code += inp.value);
+
+        if (code.length !== 6) {
+          alertBox.className = 'auth-alert error';
+          alertBox.textContent = 'Please enter all 6 digits.';
+          return;
+        }
+
+        verifyBtn.disabled = true;
+        verifyBtn.innerHTML = '<span>Verifying...</span>';
+        const apiUrl = window.location.pathname.includes('/porject-1/') ? '../verify-code.php' : 'verify-code.php';
+
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ code: code, email: resetEmail })
+        })
+        .then(res => res.json())
+        .then(data => {
+          verifyBtn.disabled = false;
+          verifyBtn.innerHTML = '<span>Verify</span><i class="bi bi-arrow-right"></i>';
+
+          if (data.status === 'success') {
+            alertBox.className = 'auth-alert success';
+            alertBox.textContent = 'Code verified successfully! Redirecting...';
+            setTimeout(() => {
+              window.location.href = data.redirect || 'U.Task2/body.html';
+            }, 1000);
+          } else {
+            alertBox.className = 'auth-alert error';
+            alertBox.textContent = data.message || 'Invalid or expired code.';
+          }
+        })
+        .catch(err => {
+          verifyBtn.disabled = false;
+          verifyBtn.innerHTML = '<span>Verify</span><i class="bi bi-arrow-right"></i>';
+          alertBox.className = 'auth-alert error';
+          alertBox.textContent = 'Connection error. Please try again.';
+        });
+      });
+    }
+
+    // Resend code link
+    if (resendLink) {
+      resendLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        resendLink.textContent = 'Sending...';
+        const resendUrl = window.location.pathname.includes('/porject-1/') ? '../send-code.php' : 'send-code.php';
+
+        fetch(resendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ email: resetEmail })
+        })
+        .then(res => res.json())
+        .then(data => {
+          resendLink.textContent = 'Resend';
+          if (data.status === 'success') {
+            alertBox.className = 'auth-alert success';
+            alertBox.innerHTML = `New code sent successfully!<br><strong>New code: ${data.code}</strong>`;
+            sessionStorage.setItem('lastOtpCode', data.code);
+            hintBox.style.display = 'block';
+            hintBox.innerHTML = 'Test verification code: <strong>' + data.code + '</strong> (Click here to fill automatically)';
+          } else {
+            alertBox.className = 'auth-alert error';
+            alertBox.textContent = data.message || 'Failed to resend code.';
+          }
+        })
+        .catch(() => {
+          resendLink.textContent = 'Resend';
+          alertBox.className = 'auth-alert error';
+          alertBox.textContent = 'Connection error. Please try again.';
+        });
+      });
+    }
+  </script>
+
+</body>
+
+</html>

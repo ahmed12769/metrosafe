@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metro Safe - Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-alert {
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+    .auth-alert.error {
+      display: block;
+      background: rgba(234, 67, 53, 0.2);
+      border: 1px solid #ea4335;
+      color: #ff8578;
+    }
+    .auth-alert.success {
+      display: block;
+      background: rgba(52, 168, 83, 0.2);
+      border: 1px solid #34a853;
+      color: #8affaa;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page-login">
+    <main class="page">
+
+      <section class="card">
+        <a href="index.html" class="back-btn" aria-label="Go back">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <!-- Brand header -->
+        <header class="brand">
+          <a href="index.html"><img src="images/IMG_hh.jpg (2).jpeg" alt="Metro Safe" class="brand-logo"></a>
+          <p class="brand-tagline">
+            <span>Safer people</span>
+            <i></i>
+            <span>Smarter City</span>
+            <i></i>
+            <span>Greater tomorrow</span>
+          </p>
+          <span class="brand-line"></span>
+        </header>
+
+        <!-- Title -->
+        <div class="title">
+          <h1>Welcome Back</h1>
+          <p>Sign in to continue to smart Metro</p>
+        </div>
+
+        <!-- Login form -->
+        <form class="form" id="loginForm" action="login.php" method="post">
+
+          <div id="loginAlert" class="auth-alert"></div>
+
+          <label class="field">
+            <i class="bi bi-envelope icon"></i>
+            <input type="email" name="email" id="loginEmail" placeholder="Email address" autocomplete="email" required>
+          </label>
+
+          <label class="field">
+            <i class="bi bi-lock icon"></i>
+            <input type="password" name="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+            <button type="button" class="toggle" aria-label="Show password">
+              <i class="bi bi-eye-slash"></i>
+            </button>
+          </label>
+
+          <div class="options">
+            <label class="agree">
+              <input type="checkbox" name="remember" checked>
+              <span>Remember me</span>
+            </label>
+            <a href="forgot-password.html" class="forgot">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-primary" id="loginSubmitBtn">
+            <span>Sign In</span>
+            <i class="bi bi-arrow-right"></i>
+          </button>
+
+        </form>
+
+        <!-- Divider -->
+        <div class="divider"><span>Or</span></div>
+
+        <!-- Google login -->
+        <button type="button" class="btn-google">
+          <i class="bi bi-google g-icon"></i>
+          <span>Continue with Google</span>
+        </button>
+
+        <!-- Sign up link -->
+        <p class="signin">Don't have an account? <a href="signup.html">Sign Up</a></p>
+
+      </section>
+
+      <!-- Footer slogan -->
+      <footer class="slogan">
+        <span>Smart Transit</span>
+        <i></i>
+        <span>Safer Tomorrow</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Password visibility toggle
+    document.querySelectorAll('.toggle').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const input = this.parentElement.querySelector('input');
+        const icon = this.querySelector('i');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.className = 'bi bi-eye';
+        } else {
+          input.type = 'password';
+          icon.className = 'bi bi-eye-slash';
+        }
+      });
+    });
+
+    // Handle Login API submission
+    const loginForm = document.getElementById('loginForm');
+    const loginAlert = document.getElementById('loginAlert');
+    const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        loginAlert.className = 'auth-alert';
+        loginAlert.textContent = '';
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.innerHTML = '<span>Signing In...</span>';
+
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const apiUrl = window.location.pathname.includes('/porject-1/') ? '../login.php' : 'login.php';
+
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ email: email, password: password })
+        })
+        .then(res => res.json())
+        .then(data => {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.innerHTML = '<span>Sign In</span><i class="bi bi-arrow-right"></i>';
+
+          if (data.status === 'success') {
+            loginAlert.className = 'auth-alert success';
+            loginAlert.textContent = 'Login Successful! Welcome, ' + data.user.name;
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 1000);
+          } else {
+            loginAlert.className = 'auth-alert error';
+            loginAlert.textContent = data.message || 'Invalid email or password.';
+          }
+        })
+        .catch(err => {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.innerHTML = '<span>Sign In</span><i class="bi bi-arrow-right"></i>';
+          loginForm.submit();
+        });
+      });
+    }
+
+    // Handle logout success query parameter
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('logout') === 'success') {
+        if (loginAlert) {
+          loginAlert.className = 'auth-alert success';
+          loginAlert.textContent = 'You have been logged out successfully.';
+        }
+      }
+    });
+  </script>
+
+</body>
+
+</html>
+

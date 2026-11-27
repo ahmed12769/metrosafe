@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metro Safe - Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-alert {
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+    .auth-alert.error {
+      display: block;
+      background: rgba(234, 67, 53, 0.2);
+      border: 1px solid #ea4335;
+      color: #ff8578;
+    }
+    .auth-alert.success {
+      display: block;
+      background: rgba(52, 168, 83, 0.2);
+      border: 1px solid #34a853;
+      color: #8affaa;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page-signup">
+    <main class="page">
+
+      <section class="card">
+        <a href="index.html" class="back-btn" aria-label="Go back">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <!-- Brand header -->
+        <header class="brand">
+          <a href="index.html"><img src="images/IMG_hh.jpg (2).jpeg" alt="Metro Safe" class="brand-logo"></a>
+          <p class="brand-tagline">
+            <span>Safer people</span>
+            <i></i>
+            <span>Smarter City</span>
+            <i></i>
+            <span>Greater tomorrow</span>
+          </p>
+          <span class="brand-line"></span>
+        </header>
+
+        <!-- Title -->
+        <div class="title">
+          <h1>Create Your Account</h1>
+          <p>Join the Smart Metro experience</p>
+        </div>
+
+        <form class="form" id="signupForm" action="signup.php" method="post">
+
+          <div id="signupAlert" class="auth-alert"></div>
+
+          <label class="field">
+            <i class="bi bi-person icon"></i>
+            <input type="text" name="name" id="signupName" placeholder="Full Name" autocomplete="name" required>
+          </label>
+
+          <label class="field">
+            <i class="bi bi-envelope icon"></i>
+            <input type="email" name="email" id="signupEmail" placeholder="Email address" autocomplete="email" required>
+          </label>
+
+          <label class="field">
+            <i class="bi bi-lock icon"></i>
+            <input type="password" name="password" id="signupPassword" placeholder="Password" autocomplete="new-password" required>
+            <button type="button" class="toggle" aria-label="Show password">
+              <i class="bi bi-eye-slash"></i>
+            </button>
+          </label>
+
+          <label class="field">
+            <i class="bi bi-lock icon"></i>
+            <input type="password" name="confirm" id="signupConfirm" placeholder="Confirm Password" autocomplete="new-password" required>
+            <button type="button" class="toggle" aria-label="Show password">
+              <i class="bi bi-eye-slash"></i>
+            </button>
+          </label>
+
+          <label class="agree">
+            <input type="checkbox" name="agree" required>
+            <span>I agree to the <a href="#">Terms of Service</a>
+              and <a href="#">Privacy Policy</a></span>
+          </label>
+
+          <button type="submit" class="btn-primary" id="signupSubmitBtn">
+            <span>Create Account</span>
+            <i class="bi bi-arrow-right"></i>
+          </button>
+
+        </form>
+
+        <!-- Divider -->
+        <div class="divider"><span>Or</span></div>
+
+        <!-- Google signup -->
+        <button type="button" class="btn-google">
+          <i class="bi bi-google g-icon"></i>
+          <span>Continue with Google</span>
+        </button>
+
+        <!-- Sign in link -->
+        <p class="signin">Already have an account? <a href="login.html">Sign In</a></p>
+
+      </section>
+
+      <!-- Footer slogan -->
+      <footer class="slogan">
+        <span>Smart Transit</span>
+        <i></i>
+        <span>Safer Tomorrow</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    // Password visibility toggle
+    document.querySelectorAll('.toggle').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const input = this.parentElement.querySelector('input');
+        const icon = this.querySelector('i');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.className = 'bi bi-eye';
+        } else {
+          input.type = 'password';
+          icon.className = 'bi bi-eye-slash';
+        }
+      });
+    });
+
+    // Handle Sign Up API submission
+    const signupForm = document.getElementById('signupForm');
+    const signupAlert = document.getElementById('signupAlert');
+    const signupSubmitBtn = document.getElementById('signupSubmitBtn');
+
+    if (signupForm) {
+      signupForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        signupAlert.className = 'auth-alert';
+        signupAlert.textContent = '';
+
+        const name = document.getElementById('signupName').value;
+        const email = document.getElementById('signupEmail').value;
+        const password = document.getElementById('signupPassword').value;
+        const confirm = document.getElementById('signupConfirm').value;
+
+        if (password !== confirm) {
+          signupAlert.className = 'auth-alert error';
+          signupAlert.textContent = 'Passwords do not match.';
+          return;
+        }
+
+        signupSubmitBtn.disabled = true;
+        signupSubmitBtn.innerHTML = '<span>Creating Account...</span>';
+        const apiUrl = window.location.pathname.includes('/porject-1/') ? '../signup.php' : 'signup.php';
+
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ name: name, email: email, password: password, confirm: confirm })
+        })
+        .then(res => res.json())
+        .then(data => {
+          signupSubmitBtn.disabled = false;
+          signupSubmitBtn.innerHTML = '<span>Create Account</span><i class="bi bi-arrow-right"></i>';
+
+          if (data.status === 'success') {
+            signupAlert.className = 'auth-alert success';
+            signupAlert.textContent = 'Account created successfully! Welcome, ' + data.user.name;
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 1000);
+          } else {
+            signupAlert.className = 'auth-alert error';
+            signupAlert.textContent = data.message || 'Registration failed.';
+          }
+        })
+        .catch(err => {
+          signupSubmitBtn.disabled = false;
+          signupSubmitBtn.innerHTML = '<span>Create Account</span><i class="bi bi-arrow-right"></i>';
+          signupForm.submit();
+        });
+      });
+    }
+  </script>
+
+</body>
+
+</html>
+

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Metro Safe - Sign In</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet">
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="style.css">
+        <style>
+            .remember-forgot {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+                max-width: 713px;
+                margin-bottom: 1.4vh;
+                font-size: clamp(12px, 1.7vh, 16px);
+                font-weight: 500;
+            }
+            .remember-forgot .agree {
+                margin-bottom: 0;
+            }
+            .remember-forgot a {
+                color: var(--link);
+                text-decoration: none;
+                transition: opacity 0.2s ease;
+            }
+            .remember-forgot a:hover {
+                opacity: 0.9;
+            }
+        </style>
+    </head>
+    <body>
+
+        <!-- Page wrapper -->
+        <main class="page">
+
+            <!-- Signin card -->
+            <section class="card">
+
+                <!-- Back button -->
+                <a href="porject-1/index.html" class="back-btn" aria-label="Go back">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+
+                <!-- Brand header -->
+                <header class="brand">
+                    <img src="images/metro-logo.png" alt="Metro Safe"
+                        class="brand-logo">
+                    <p class="brand-tagline">
+                        <span>Safer people</span>
+                        <i></i>
+                        <span>Smarter City</span>
+                        <i></i>
+                        <span>Greater tomorrow</span>
+                    </p>
+                    <span class="brand-line"></span>
+                </header>
+
+                <!-- Title -->
+                <div class="title">
+                    <h1>Welcome Back</h1>
+                    <p>Sign in to continue to smart Metro</p>
+                </div>
+
+                <!-- Signin form -->
+                <form class="form" action="login.php" method="post">
+
+                    <label class="field">
+                        <i class="bi bi-envelope icon"></i>
+                        <input type="email" name="email"
+                            placeholder="Email address" autocomplete="email"
+                            required>
+                    </label>
+
+                    <label class="field">
+                        <i class="bi bi-lock icon"></i>
+                        <input type="password" name="password"
+                            placeholder="Password" autocomplete="current-password"
+                            required>
+                        <button type="button" class="toggle"
+                            aria-label="Show password">
+                            <i class="bi bi-eye-slash"></i>
+                        </button>
+                    </label>
+
+                    <div class="remember-forgot">
+                        <label class="agree">
+                            <input type="checkbox" name="remember">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#">Forget password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span>Sign In</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <!-- Divider -->
+                <div class="divider"><span>Or</span></div>
+
+                <!-- Google signin -->
+                <button type="button" class="btn-google">
+                    <i class="bi bi-google g-icon"></i>
+                    <span>Continue with Google</span>
+                </button>
+
+                <!-- Sign up link -->
+                <p class="signin">Don't have an account? <a href="index.html">Sign up</a></p>
+
+            </section>
+
+        </main>
+
+    </body>
+</html>
+
